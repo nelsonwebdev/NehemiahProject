@@ -351,6 +351,8 @@ export function ComingSoonPage() {
                         </span>
                         <CountdownUnit value={seconds} label="Seconds" />
                     </div>
+                </div>
+                <div style={{marginTop: "40px"}}>
                     <p
                         className="text-white/30 mt-6"
                         style={{
@@ -362,6 +364,7 @@ export function ComingSoonPage() {
                     >
                         1.9.27
                     </p>
+
                 </div>
 
                 {/* Divider */}
@@ -372,7 +375,7 @@ export function ComingSoonPage() {
 
                 {/* Early giving section */}
                 <div className="max-w-2xl w-full">
-                    <p
+                    {/* <p
                         className="uppercase tracking-widest mb-4"
                         style={{
                             fontFamily: "'Inter', sans-serif",
@@ -382,7 +385,7 @@ export function ComingSoonPage() {
                         }}
                     >
                         Give Early
-                    </p>
+                    </p> */}
                     <h2
                         className="text-white mb-4"
                         style={{
