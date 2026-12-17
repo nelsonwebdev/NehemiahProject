@@ -328,7 +328,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     <div className="relative">
                         <div
                             className="bg-muted overflow-hidden"
-                            style={{ aspectRatio: "4/4", maxHeight: "600px" }}
+                            style={{ aspectRatio: "4/4", maxHeight: "600px", borderRadius: "20px" }}
                         >
                             <img
                                 src="https://www.nelson.edu/wp-content/uploads/2024/07/Cabinet-8-scaled-e1769009816672.jpg"
@@ -337,7 +337,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                             />
                         </div>
                         {/* Name plate */}
-                        <div className="absolute bottom-0 left-0 right-0 bg-primary px-6 py-4">
+                        <div className="absolute bottom-0 left-0 right-0 bg-primary px-6 py-4" style={{ borderRadius: "0 0 20px 20px"}}>
                             <p
                                 style={{
                                     fontFamily: "'Playfair Display', serif",
