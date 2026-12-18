@@ -12,11 +12,13 @@ type DescriptionNode = {
 interface Priority {
     title: string
     description: DescriptionNode[]
+    image: string
 }
 
 const priorities: Priority[] = [
     {
         title: "Student Impact",
+        image: "https://www.nelson.edu/wp-content/uploads/2026/12/Commencement-42.jpg",
         description: [
             {
                 text: "Focus: Investing directly in student success and future generations.",
@@ -42,6 +44,7 @@ const priorities: Priority[] = [
     },
     {
         title: "Campus Transformation",
+        image: "https://www.nelson.edu/wp-content/uploads/2026/12/Administration-Building-scaled.jpg",
         description: [
             {
                 text: "Focus: Creating facilities that support learning, community, and campus life.",
@@ -64,6 +67,7 @@ const priorities: Priority[] = [
     },
     {
         title: "Institutional Sustainability",
+        image: "https://www.nelson.edu/wp-content/uploads/2026/03/AwardsBanquet-081-101212-1-scaled.jpg",
         description: [
             {
                 text: "Focus: Strengthening Nelson University's future for generations.",
@@ -280,6 +284,129 @@ export function MainPage() {
         return () => observer.disconnect()
     }, [])
 
+    const historySectionRef = useRef<HTMLElement | null>(null)
+    const historyTrackRef = useRef<HTMLDivElement | null>(null)
+    const [parallaxY, setParallaxY] = useState(0)
+    const [activeSlide, setActiveSlide] = useState(0)
+    const [isHistoryPaused, setIsHistoryPaused] = useState(false)
+    const resumeTimerRef = useRef<number | null>(null)
+
+    const pauseAutoScrollTemporarily = (ms = 4500) => {
+        setIsHistoryPaused(true)
+        if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current)
+        resumeTimerRef.current = window.setTimeout(() => {
+            setIsHistoryPaused(false)
+        }, ms)
+    }
+
+    // Subtle scroll-linked parallax on the full-bleed campus backdrop
+    useEffect(() => {
+        const prefersReduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches
+        if (prefersReduced) return
+
+        let rafId = 0
+        const updateParallax = () => {
+            const el = historySectionRef.current
+            if (!el) return
+            const rect = el.getBoundingClientRect()
+            const progress =
+                (window.innerHeight - rect.top) /
+                (window.innerHeight + rect.height)
+            const clamped = Math.max(0, Math.min(1, progress))
+            setParallaxY((clamped - 0.5) * 90)
+        }
+
+        const onScroll = () => {
+            cancelAnimationFrame(rafId)
+            rafId = requestAnimationFrame(updateParallax)
+        }
+
+        updateParallax()
+        window.addEventListener("scroll", onScroll, { passive: true })
+        return () => {
+            window.removeEventListener("scroll", onScroll)
+            cancelAnimationFrame(rafId)
+        }
+    }, [])
+
+    const scrollToMilestoneIndex = (index: number) => {
+        const track = historyTrackRef.current
+        if (!track || timeline.length === 0) return
+
+        const wrappedIndex =
+            ((index % timeline.length) + timeline.length) % timeline.length
+        const card = track.children[wrappedIndex] as HTMLElement | undefined
+        if (!card) return
+
+        track.scrollTo({
+            left: card.offsetLeft - track.offsetLeft,
+            behavior: "smooth",
+        })
+        setActiveSlide(wrappedIndex)
+    }
+
+    // Auto-advance every ~4.2s, wrapping back to index 0 after the final milestone
+    useEffect(() => {
+        if (isHistoryPaused || timeline.length <= 1) return
+
+        const intervalId = window.setInterval(() => {
+            const track = historyTrackRef.current
+            if (!track) return
+
+            const nearEnd =
+                track.scrollLeft + track.clientWidth >= track.scrollWidth - 24
+            if (nearEnd) {
+                scrollToMilestoneIndex(0)
+            } else {
+                const step =
+                    window.innerWidth >= 1024
+                        ? 3
+                        : window.innerWidth >= 640
+                          ? 2
+                          : 1
+                scrollToMilestoneIndex(activeSlide + step)
+            }
+        }, 4200)
+
+        return () => window.clearInterval(intervalId)
+    }, [activeSlide, isHistoryPaused, timeline.length])
+
+    useEffect(() => {
+        return () => {
+            if (resumeTimerRef.current)
+                window.clearTimeout(resumeTimerRef.current)
+        }
+    }, [])
+
+    const handleTrackScroll = () => {
+        const track = historyTrackRef.current
+        if (!track) return
+        const cards = Array.from(track.children) as HTMLElement[]
+        const currentLeft = track.scrollLeft + 24
+        let closest = 0
+        let minDiff = Infinity
+        cards.forEach((card, idx) => {
+            const diff = Math.abs(
+                card.offsetLeft - track.offsetLeft - currentLeft,
+            )
+            if (diff < minDiff) {
+                minDiff = diff
+                closest = idx
+            }
+        })
+        setActiveSlide(closest)
+    }
+
+    const [flippedPriorities, setFlippedPriorities] = useState<
+        Record<number, boolean>
+    >({})
+
+    const togglePriorityFlip = (index: number) => {
+        setFlippedPriorities((prev) => ({ ...prev, [index]: !prev[index] }))
+    }
+
     const paraStyle = {
         color: "#000010",
         opacity: 0.7,
@@ -342,14 +469,29 @@ export function MainPage() {
         <div id="top">
             {/* Hero */}
             <section className="relative w-full bg-[#000010] overflow-hidden">
-                <div className="relative w-full aspect-video min-h-[420px] max-h-[82vh] bg-[#000010] overflow-hidden">
-                    <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${HERO_YOUTUBE_ID}?autoplay=1&mute=1&loop=1&playlist=${HERO_YOUTUBE_ID}&controls=0&disablekb=1&fs=0&modestbranding=1&rel=0&playsinline=1`}
-                        title="Nehemiah Project Campaign Video"
-                        className="absolute inset-0 w-full h-full border-0 bg-[#000010] pointer-events-none scale-[1.16] origin-center"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        tabIndex={-1}
+                {/* Mobile (4x3) */}
+                <div className="block md:hidden w-full aspect-[4/3] bg-[#000010]">
+                    <video
+                        src="https://www.nelson.edu/wp-content/uploads/2026/12/Centennial_Bumper_4x3.mp4"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="auto"
+                        className="w-full h-full object-cover pointer-events-none"
+                    />
+                </div>
+
+                {/* Desktop (16x9) */}
+                <div className="hidden md:block w-full aspect-video max-h-[82vh] bg-[#000010]">
+                    <video
+                        src="https://www.nelson.edu/wp-content/uploads/2026/12/Centennial_Bumper_16x9.mp4"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="auto"
+                        className="w-full h-full object-cover pointer-events-none"
                     />
                 </div>
             </section>
@@ -359,9 +501,9 @@ export function MainPage() {
             {/* Featured Quote Section */}
             <section ref={quoteRef} className="w-full py-20 overflow-x-clip">
                 <div
-                    className="max-w-4xl mx-auto px-6 flex flex-col gap-5 text-center"
+                    className="w-full px-6 mx-auto flex flex-col gap-5 text-center"
                     style={{
-                        fontFamily: "'Playfair Display', serif",
+                        fontFamily: "'capitolium-2', serif",
                         fontSize: "clamp(1.35rem, 2.8vw, 2.15rem)",
                         fontWeight: 600,
                         lineHeight: 1.35,
@@ -373,7 +515,7 @@ export function MainPage() {
                         return (
                             <div
                                 key={statement}
-                                className={`border border-primary/25 rounded-[20px] px-8 py-6 bg-card shadow-sm ${
+                                className={`py-2 ${
                                     quoteVisible
                                         ? fromLeft
                                             ? "statement-fly-left"
@@ -386,7 +528,7 @@ export function MainPage() {
                                 }`}
                                 style={{
                                     animationDelay: quoteVisible
-                                        ? `${index * 450}ms`
+                                        ? `${index * 1000}ms`
                                         : "0ms",
                                 }}
                             >
@@ -394,6 +536,34 @@ export function MainPage() {
                             </div>
                         )
                     })}
+                    {/* Partner with Us CTA */}
+                    <div
+                        className={`mt-6 transition-opacity duration-2500 ease-out ${
+                            quoteVisible ? "opacity-100" : "opacity-0"
+                        }`}
+                        style={{
+                            transitionDelay: quoteVisible
+                                ? `${quoteStatements.length * 1050 + 850}ms`
+                                : "0ms",
+                        }}
+                    >
+                        <a
+                            href="#donate"
+                            onClick={(e) => {
+                                e.preventDefault()
+                                document
+                                    .getElementById("donate")
+                                    ?.scrollIntoView({ behavior: "smooth" })
+                            }}
+                            className="inline-flex items-center justify-center px-8 py-3.5 rounded-[20px] text-white text-base font-medium shadow-md hover:opacity-90 hover:-translate-y-0.5 transition-all"
+                            style={{
+                                fontFamily: "'elza', sans-serif",
+                                backgroundColor: "#502d7f",
+                            }}
+                        >
+                            Partner with Us
+                        </a>
+                    </div>
                 </div>
             </section>
 
@@ -409,7 +579,7 @@ export function MainPage() {
                             <p
                                 className="uppercase tracking-widest mb-2"
                                 style={{
-                                    fontFamily: "'Inter', sans-serif",
+                                    fontFamily: "'elza', sans-serif",
                                     fontSize: "11px",
                                     letterSpacing: "0.2em",
                                     color: "#c5c0e0",
@@ -420,7 +590,7 @@ export function MainPage() {
                             <h2
                                 className="text-white"
                                 style={{
-                                    fontFamily: "'Playfair Display', serif",
+                                    fontFamily: "'capitolium-2', serif",
                                     fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
                                 }}
                             >
@@ -437,58 +607,143 @@ export function MainPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {priorities.map((item, index) => (
-                            <div
-                                key={item.title}
-                                className={
-                                    prioritiesVisible
-                                        ? "priority-fly-in"
-                                        : "opacity-0 translate-y-24"
-                                }
-                                style={{
-                                    animationDelay: prioritiesVisible
-                                        ? `${index * 750}ms`
-                                        : "0ms",
-                                }}
-                            >
-                                <div className="h-full bg-card border border-white/20 rounded-[20px] p-6 shadow-md transition-transform duration-200 ease-out hover:-translate-y-2 hover:scale-[1.03] hover:shadow-2xl hover:border-white/60">
-                                    <h3
-                                        className="mb-3"
-                                        style={{
-                                            fontFamily:
-                                                "'Playfair Display', serif",
-                                            fontSize: "17px",
-                                        }}
+                        {priorities.map((item, index) => {
+                            const isFlipped = Boolean(flippedPriorities[index])
+                            const imageSrc =
+                                (item as { image?: string }).image ||
+                                "https://placehold.co/800x600/2a1647/ffffff?text=Priority+Image"
+
+                            return (
+                                <div
+                                    key={item.title}
+                                    className={
+                                        prioritiesVisible
+                                            ? "priority-fly-in"
+                                            : "opacity-0 translate-y-24"
+                                    }
+                                    style={{
+                                        animationDelay: prioritiesVisible
+                                            ? `${index * 750}ms`
+                                            : "0ms",
+                                    }}
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            togglePriorityFlip(index)
+                                        }
+                                        aria-pressed={isFlipped}
+                                        aria-label={`${item.title} — click to ${
+                                            isFlipped
+                                                ? "show front"
+                                                : "read details"
+                                        }`}
+                                        className="group relative min-h-[420px] lg:h-[420px] w-full text-left focus:outline-none [perspective:1200px]"
                                     >
-                                        {item.title}
-                                    </h3>
-                                    <div className="text-muted-foreground text-sm leading-relaxed">
-                                        {item.description.map((node, i) => (
-                                            <p
-                                                key={i}
-                                                className={`mb-1 ${
-                                                    node.isBullet
-                                                        ? "flex items-start gap-2 pl-4"
-                                                        : ""
-                                                }`}
-                                            >
-                                                {node.isBullet && (
-                                                    <span className="text-primary">
-                                                        •
+                                        <div
+                                            className={`relative h-full w-full rounded-[20px] transition-transform duration-700 [transform-style:preserve-3d] ${
+                                                isFlipped
+                                                    ? "[transform:rotateY(180deg)]"
+                                                    : "group-hover:-translate-y-1.5"
+                                            }`}
+                                        >
+                                            {/* Front: Placeholder image + large priority name */}
+                                            <div className="absolute inset-0 rounded-[20px] overflow-hidden border border-white/20 shadow-md [backface-visibility:hidden]">
+                                                <img
+                                                    src={item.image}
+                                                    alt={item.title}
+                                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                />
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="absolute inset-0"
+                                                    style={{
+                                                        background:
+                                                            "linear-gradient(180deg, rgba(0, 0, 16, 0.28) 0%, rgba(0, 0, 16, 0.72) 100%)",
+                                                    }}
+                                                />
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+                                                    <h3
+                                                        className="text-white drop-shadow-md leading-tight"
+                                                        style={{
+                                                            fontFamily:
+                                                                "'capitolium-2', serif",
+                                                            fontSize:
+                                                                "clamp(1.75rem, 2.5vw, 2.4rem)",
+                                                        }}
+                                                    >
+                                                        {item.title}
+                                                    </h3>
+                                                    <span
+                                                        className="mt-4 text-xs uppercase tracking-widest text-white/80"
+                                                        style={{
+                                                            fontFamily:
+                                                                "'elza', sans-serif",
+                                                            letterSpacing:
+                                                                "0.18em",
+                                                        }}
+                                                    >
+                                                        Click to learn more
                                                     </span>
-                                                )}
-                                                <span>
-                                                    {renderTextWithBold(
-                                                        node.text,
-                                                        node.boldWords,
-                                                    )}
-                                                </span>
-                                            </p>
-                                        ))}
-                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Back: Title + full rich description with bullets (no scroll needed) */}
+                                            <div className="absolute inset-0 rounded-[20px] bg-card border border-white/20 p-7 shadow-xl flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                                                <div>
+                                                    <h3
+                                                        className="mb-3"
+                                                        style={{
+                                                            fontFamily:
+                                                                "'capitolium-2', serif",
+                                                            fontSize: "19px",
+                                                            color: "#502d7f",
+                                                        }}
+                                                    >
+                                                        {item.title}
+                                                    </h3>
+                                                    <div className="text-muted-foreground text-sm leading-relaxed">
+                                                        {item.description.map(
+                                                            (node, i) => (
+                                                                <p
+                                                                    key={i}
+                                                                    className={`mb-1.5 ${
+                                                                        node.isBullet
+                                                                            ? "flex items-start gap-2 pl-4"
+                                                                            : ""
+                                                                    }`}
+                                                                >
+                                                                    {node.isBullet && (
+                                                                        <span className="text-primary">
+                                                                            •
+                                                                        </span>
+                                                                    )}
+                                                                    <span>
+                                                                        {renderTextWithBold(
+                                                                            node.text,
+                                                                            node.boldWords,
+                                                                        )}
+                                                                    </span>
+                                                                </p>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    className="mt-4 text-xs uppercase tracking-widest self-end"
+                                                    style={{
+                                                        fontFamily:
+                                                            "'elza', sans-serif",
+                                                        letterSpacing: "0.16em",
+                                                        color: "#502d7f",
+                                                    }}
+                                                ></span>
+                                            </div>
+                                        </div>
+                                    </button>
                                 </div>
-                            </div>
-                        ))}
+                            )
+                        })}
                     </div>
                 </div>
             </section>
@@ -499,7 +754,7 @@ export function MainPage() {
                     <p
                         className="uppercase tracking-widest mb-8"
                         style={{
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: "'elza', sans-serif",
                             fontSize: "11px",
                             letterSpacing: "0.2em",
                             color: "#000010",
@@ -510,7 +765,7 @@ export function MainPage() {
                     </p>
                     <blockquote
                         style={{
-                            fontFamily: "'Playfair Display', serif",
+                            fontFamily: "'capitolium-2', serif",
                             fontSize: "clamp(1.5rem, 3vw, 2.75rem)",
                             fontWeight: 600,
                             lineHeight: 1.3,
@@ -528,7 +783,7 @@ export function MainPage() {
                     <p
                         className="mt-8"
                         style={{
-                            fontFamily: "'Playfair Display', serif",
+                            fontFamily: "'capitolium-2', serif",
                             fontSize: "20px",
                             color: "#502d7f",
                             fontStyle: "italic",
@@ -563,7 +818,7 @@ export function MainPage() {
                         >
                             <p
                                 style={{
-                                    fontFamily: "'Playfair Display', serif",
+                                    fontFamily: "'capitolium-2', serif",
                                     fontSize: "17px",
                                     color: "white",
                                     fontWeight: 600,
@@ -573,7 +828,7 @@ export function MainPage() {
                             </p>
                             <p
                                 className="text-white/60 text-xs mt-0.5 uppercase tracking-widest"
-                                style={{ fontFamily: "'Inter', sans-serif" }}
+                                style={{ fontFamily: "'elza', sans-serif" }}
                             >
                                 President, Nelson University
                             </p>
@@ -583,63 +838,41 @@ export function MainPage() {
                     <div>
                         <p
                             className="text-primary text-xs uppercase tracking-widest mb-4"
-                            style={{ fontFamily: "'Inter', sans-serif" }}
+                            style={{ fontFamily: "'elza', sans-serif" }}
                         >
                             From the President
                         </p>
                         <h2
                             className="mb-8"
                             style={{
-                                fontFamily: "'Playfair Display', serif",
+                                fontFamily: "'capitolium-2', serif",
                                 fontSize: "clamp(1.5rem, 3vw, 2rem)",
                                 lineHeight: "1.3",
                             }}
                         >
                             <q>
-                                The Nehemiah Project is the Most Important Work
-                                of Our Generation
-                            </q>
-                        </h2>
-                        <div className="space-y-4 text-muted-foreground text-sm leading-relaxed">
-                            <p style={paraStyle}>
-                                When I consider what Nelson University has
-                                accomplished in its first century, the lives
-                                transformed, the leaders equipped, the Kingdom
-                                work advanced, I am filled with profound
-                                gratitude. But when I look ahead, I see an even
-                                greater opportunity before us.
-                            </p>
-                            <p style={paraStyle}>
                                 The Nehemiah Project is not simply a fundraising
                                 campaign. It is a declaration of faith. Faith
                                 that God is not finished with Nelson University.
                                 Faith that our best days lie ahead. Faith that
                                 together, we can build something worthy of the
                                 calling we have received.
-                            </p>
-                            <p style={paraStyle}>
-                                I invite you to join us. Every gift, of every
-                                size, is an act of investment in the next
-                                generation of students who will walk through our
-                                doors. Your generosity today will shape the
-                                Nelson of tomorrow.
-                            </p>
-                        </div>
+                            </q>
+                        </h2>
                         <div className="mt-8 pt-8 border-t border-border flex items-center gap-4">
                             <div>
                                 <p
                                     style={{
-                                        fontFamily: "'Playfair Display', serif",
+                                        fontFamily: "'capitolium-2', serif",
                                         fontSize: "15px",
                                         fontStyle: "italic",
                                     }}
                                 >
-                                    In His service,
                                 </p>
                                 <p
                                     className="mt-1"
                                     style={{
-                                        fontFamily: "'Playfair Display', serif",
+                                        fontFamily: "'capitolium-2', serif",
                                         fontSize: "17px",
                                         fontWeight: 600,
                                     }}
@@ -661,7 +894,7 @@ export function MainPage() {
                     <div>
                         <h2
                             style={{
-                                fontFamily: "'Playfair Display', serif",
+                                fontFamily: "'capitolium-2', serif",
                                 fontSize: "clamp(1.5rem, 3vw, 2rem)",
                                 color: "#000010",
                             }}
@@ -684,7 +917,7 @@ export function MainPage() {
                         onClick={() => scrollToSection("donate")}
                         className="px-8 py-4 bg-primary text-primary-foreground rounded-[20px] hover:opacity-90 transition-opacity whitespace-nowrap"
                         style={{
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: "'elza', sans-serif",
                             fontSize: "13px",
                             letterSpacing: "0.06em",
                             textTransform: "uppercase",
@@ -698,128 +931,158 @@ export function MainPage() {
             {/* History Section */}
             <section
                 id="history"
-                className="scroll-mt-20"
-                style={{ backgroundColor: "#a1a8ae" }}
+                className="relative scroll-mt-20 py-24 overflow-hidden"
+                style={{ backgroundColor: "#000010" }}
+                onMouseEnter={() => setIsHistoryPaused(true)}
+                onMouseLeave={() => setIsHistoryPaused(false)}
             >
-                <div className="max-w-7xl mx-auto px-6 pt-12">
-                    <div className="w-full bg-muted h-[640px] overflow-hidden rounded-[20px]">
-                        <img
-                            src="https://www.nelson.edu/wp-content/uploads/2026/12/Admin_flyover-copy.png"
-                            alt="Nelson University historic campus"
-                            className="w-full h-full object-cover"
-                        />
-                    </div>
-                </div>
+                {/* Fixed background creates the window-reveal effect as the section scrolls past */}
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-cover bg-center bg-scroll md:bg-fixed"
+                    style={{
+                        backgroundImage: `url(https://www.nelson.edu/wp-content/uploads/2026/12/Admin_flyover-copy.png)`,
+                    }}
+                />
 
-                {/* <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-3 gap-12">
-                    <div className="lg:col-span-2">
-                        <p className="text-primary text-xs uppercase tracking-widest mb-2 font-sans">
-                            Our Story · 100 Years of Excellence
-                        </p>
-                        <h2 className="font-serif text-[clamp(1.5rem,3vw,2.25rem)] mb-5">
-                            A Foundation Built on Bold Vision
-                        </h2>
-                        <div className="space-y-4 text-muted-foreground leading-relaxed text-sm">
-                            <p>
-                                For nearly a century, Nelson University has been
-                                dedicated to combining academic excellence with
-                                Spirit-led education.
+                {/* Dark/purple gradient overlay */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background:
+                            "linear-gradient(180deg, rgba(0, 0, 16, 0.58) 0%, rgba(80, 45, 127, 0.52) 55%, rgba(0, 0, 16, 0.72) 100%)",
+                    }}
+                />
+
+                {/* Normal-flow content (cards sit cleanly over the window) */}
+                <div className="relative z-10 max-w-7xl mx-auto px-6">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                        <div>
+                            <p
+                                className="uppercase tracking-widest mb-2"
+                                style={{
+                                    fontFamily: '"elza", sans-serif',
+                                    fontSize: "11px",
+                                    letterSpacing: "0.2em",
+                                    color: "#c5c0e0",
+                                }}
+                            >
+                                Milestones
                             </p>
-                            <p>
-                                Lorem ipsum dolor sit amet, consectetur
-                                adipiscing elit. Vestibulum malesuada turpis nec
-                                arcu tempor, non convallis tortor viverra.
-                            </p>
-                            <p>
-                                Maecenas volutpat pellentesque velit ac
-                                interdum. Nullam consequat bibendum augue, nec
-                                molestie nisl vulputate sed.
-                            </p>
+                            <h3
+                                className="text-white"
+                                style={{
+                                    fontFamily: '"capitolium-2", serif',
+                                    fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
+                                }}
+                            >
+                                Key Moments in Our History
+                            </h3>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    pauseAutoScrollTemporarily()
+                                    const step =
+                                        window.innerWidth >= 1024
+                                            ? 3
+                                            : window.innerWidth >= 640
+                                              ? 2
+                                              : 1
+                                    scrollToMilestoneIndex(activeSlide - step)
+                                }}
+                                aria-label="Previous history milestones"
+                                className="px-4 py-2 rounded-[20px] border border-white/30 bg-[#000010]/50 text-white text-sm hover:bg-white hover:text-[#502d7f] transition-colors"
+                            >
+                                ← Prev
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    pauseAutoScrollTemporarily()
+                                    const step =
+                                        window.innerWidth >= 1024
+                                            ? 3
+                                            : window.innerWidth >= 640
+                                              ? 2
+                                              : 1
+                                    scrollToMilestoneIndex(activeSlide + step)
+                                }}
+                                aria-label="Next history milestones"
+                                className="px-4 py-2 rounded-[20px] border border-white/30 bg-[#000010]/50 text-white text-sm hover:bg-white hover:text-[#502d7f] transition-colors"
+                            >
+                                Next →
+                            </button>
                         </div>
                     </div>
-                    <div className="space-y-4">
-                        {[
-                            { label: "Founded", value: "1927" },
-                            { label: "Living Alumni", value: "xx" },
-                            { label: "Countries Represented", value: "xx" },
-                            { label: "Annual Research Funding", value: "$xx" },
-                        ].map(({ label, value }) => (
-                            <div
-                                key={label}
-                                className="border-b border-border pb-4 flex justify-between items-baseline"
+
+                    {/* Interactive horizontal track */}
+                    <div
+                        ref={historyTrackRef}
+                        onScroll={handleTrackScroll}
+                        onPointerDown={() => pauseAutoScrollTemporarily(6000)}
+                        onWheel={() => pauseAutoScrollTemporarily(5000)}
+                        className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                        {timeline.map((item) => (
+                            <article
+                                key={item.year}
+                                className="snap-start shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] bg-card/95 backdrop-blur-sm border border-white/20 rounded-[20px] p-6 shadow-xl flex flex-col justify-between min-h-[300px] transition-transform duration-200 ease-out hover:-translate-y-1.5"
                             >
-                                <span className="text-muted-foreground text-sm">
-                                    {label}
-                                </span>
-                                <span className="text-primary font-serif text-[22px] font-semibold">
-                                    {value}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div> */}
-
-                <div
-                    ref={historyRef}
-                    className="py-16 overflow-x-clip"
-                    style={{ backgroundColor: "#a1a8ae" }}
-                >
-                    <div className="max-w-7xl mx-auto px-6">
-                        <p className="text-primary text-xs uppercase tracking-widest mb-2 font-sans">
-                            Milestones
-                        </p>
-                        <h3 className="mb-12 font-serif text-[clamp(1.5rem,3vw,2rem)]">
-                            Key Moments in Our History
-                        </h3>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {timeline.map((item, index) => {
-                                const isCapstone = index === timeline.length - 1
-
-                                return (
-                                    <div
-                                        key={item.year}
-                                        className={`${isCapstone ? "sm:col-span-2 lg:col-span-3" : ""} ${
-                                            historyVisible
-                                                ? "priority-fly-in"
-                                                : "opacity-0 translate-y-24"
-                                        }`}
+                                <div>
+                                    <span
+                                        className="block mb-2 font-semibold text-[14px]"
                                         style={{
-                                            animationDuration: "1850ms",
-                                            animationDelay: historyVisible
-                                                ? `${index * 250}ms`
-                                                : "0ms",
+                                            fontFamily: '"capitolium-2", serif',
+                                            color: "#502d7f",
                                         }}
                                     >
-                                        <div
-                                            className={`h-full bg-card border border-border rounded-[20px] p-6 shadow-md transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:shadow-xl ${
-                                                isCapstone
-                                                    ? "lg:px-10 lg:py-8 flex flex-col justify-center"
-                                                    : "min-h-[300px] flex flex-col justify-start"
-                                            }`}
-                                        >
-                                            <div>
-                                                <span className="text-primary block mb-2 font-serif font-semibold text-[14px]">
-                                                    {item.year}
-                                                </span>
-                                                <h4
-                                                    className={`mb-3 font-serif ${
-                                                        isCapstone
-                                                            ? "text-[22px]"
-                                                            : "text-[18px]"
-                                                    }`}
-                                                >
-                                                    {item.title}
-                                                </h4>
-                                                <p className="text-muted-foreground text-sm leading-relaxed">
-                                                    {item.body}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )
-                            })}
-                        </div>
+                                        {item.year}
+                                    </span>
+                                    <h4
+                                        className="mb-3 text-[#000010]"
+                                        style={{
+                                            fontFamily: '"capitolium-2", serif',
+                                            fontSize: "18px",
+                                        }}
+                                    >
+                                        {item.title}
+                                    </h4>
+                                    <p
+                                        className="text-sm leading-relaxed"
+                                        style={{
+                                            fontFamily: '"elza", sans-serif',
+                                            color: "rgba(0, 0, 16, 0.78)",
+                                        }}
+                                    >
+                                        {item.body}
+                                    </p>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+
+                    {/* Quick jump indicators */}
+                    <div className="flex items-center justify-center gap-2 mt-6">
+                        {timeline.map((item, idx) => (
+                            <button
+                                key={item.year}
+                                type="button"
+                                aria-label={`Jump to ${item.year}`}
+                                onClick={() => {
+                                    pauseAutoScrollTemporarily()
+                                    scrollToMilestoneIndex(idx)
+                                }}
+                                className={`h-2.5 rounded-full transition-all ${
+                                    activeSlide === idx
+                                        ? "w-7 bg-white"
+                                        : "w-2.5 bg-white/40 hover:bg-white/70"
+                                }`}
+                            />
+                        ))}
                     </div>
                 </div>
             </section>
@@ -832,13 +1095,13 @@ export function MainPage() {
                 <div className="mb-12 border-b border-border pb-6">
                     <p
                         className="text-primary text-xs uppercase tracking-widest mb-2"
-                        style={{ fontFamily: "'Inter', sans-serif" }}
+                        style={{ fontFamily: "'elza', sans-serif" }}
                     >
                         Impact Stories
                     </p>
                     <h2
                         style={{
-                            fontFamily: "'Playfair Display', serif",
+                            fontFamily: "'capitolium-2', serif",
                             fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
                         }}
                     >
@@ -877,7 +1140,7 @@ export function MainPage() {
                                 <h3
                                     className="mb-3"
                                     style={{
-                                        fontFamily: "'Playfair Display', serif",
+                                        fontFamily: "'capitolium-2', serif",
                                         fontSize:
                                             "clamp(1.25rem, 2.5vw, 1.6rem)",
                                         lineHeight: "1.35",
@@ -888,7 +1151,7 @@ export function MainPage() {
                                 <p
                                     className="mb-5"
                                     style={{
-                                        fontFamily: "'Playfair Display', serif",
+                                        fontFamily: "'capitolium-2', serif",
                                         fontSize: "14px",
                                         color: "#502d7f",
                                         fontStyle: "italic",
@@ -916,7 +1179,7 @@ export function MainPage() {
                     <p
                         className="uppercase tracking-widest mb-3"
                         style={{
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: "'elza', sans-serif",
                             fontSize: "11px",
                             letterSpacing: "0.2em",
                             color: "#c5c0e0",
@@ -927,7 +1190,7 @@ export function MainPage() {
                     <h2
                         className="text-white mb-6"
                         style={{
-                            fontFamily: "'Playfair Display', serif",
+                            fontFamily: "'capitolium-2', serif",
                             fontSize: "clamp(1.75rem, 3.5vw, 2.75rem)",
                             lineHeight: 1.25,
                         }}
@@ -937,7 +1200,10 @@ export function MainPage() {
                     <p className="text-white/80 leading-relaxed mb-10 max-w-2xl mx-auto">
                         Your generosity fuels the Nehemiah Project—strengthening
                         academics, elevating athletics, and transforming the
-                        Nelson University campus for generations to come.<br/><br /> To make a donation, please contact our advancement team.
+                        Nelson University campus for generations to come.
+                        <br />
+                        <br /> To make a donation, please contact our
+                        advancement team.
                     </p>
 
                     {/* Divider */}
@@ -948,7 +1214,7 @@ export function MainPage() {
                         <p
                             className="uppercase tracking-widest mb-3"
                             style={{
-                                fontFamily: "'Inter', sans-serif",
+                                fontFamily: "'elza', sans-serif",
                                 fontSize: "11px",
                                 letterSpacing: "0.2em",
                                 color: "#c5c0e0",
@@ -959,7 +1225,7 @@ export function MainPage() {
                         <h3
                             className="text-white mb-6"
                             style={{
-                                fontFamily: "'Playfair Display', serif",
+                                fontFamily: "'capitolium-2', serif",
                                 fontSize: "clamp(1.35rem, 2.5vw, 2rem)",
                             }}
                         >
@@ -991,7 +1257,7 @@ export function MainPage() {
                             href="mailto:advancement@nelson.edu"
                             className="inline-block px-8 py-3 bg-white text-[#502d7f] rounded-[20px] hover:opacity-90 transition-opacity font-medium"
                             style={{
-                                fontFamily: "'Inter', sans-serif",
+                                fontFamily: "'elza', sans-serif",
                                 fontSize: "13px",
                                 letterSpacing: "0.06em",
                                 textTransform: "uppercase",
