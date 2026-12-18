@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import { useCampaignStats, fmtDonors } from "../hooks/useCampaignStats"
 
-type SectionId = "top" | "history" | "stories" | "donate" | "contact"
+type SectionId = "top" | "history" | "stories" | "donate" | "vision"
 
 type DescriptionNode = {
     text: string
@@ -145,30 +145,24 @@ const timeline = [
 const stories = [
     {
         id: 1,
-        name: "Name",
-        role: "Role",
-        title: "Story Title 1",
-        body: "Sed sollicitudin pellentesque dictum. Suspendisse fermentum accumsan purus quis varius. Suspendisse sapien metus, cursus id tristique nec, placerat vitae lacus. Integer at augue dui. Vestibulum tortor sapien, ultrices tincidunt lacinia id, suscipit at leo. Quisque a lacinia turpis, sed tempus tortor. Sed risus ex, congue eget posuere euismod, tincidunt sed quam. Aenean consequat molestie lorem non ultrices. Sed pharetra lorem quis turpis lacinia faucibus.",
-        image: "https://www.nelson.edu/wp-content/uploads/2026/06/placeholder.jpg",
-        tag: "Tag",
+        title: "Celebrating 30 years of Nelson Football: Coach John Allen",
+        body: "Thirty years ago, Nelson University launched a football program with little more than a vision, a calling, and a deep trust in God. As Nelson approaches its 100th year, the story of Nelson Football stands as a testament to faith and perseverance.",
+        image: "https://www.nelson.edu/wp-content/uploads/2026/10/John-Allen-6.png",
+        url: "https://www.nelson.edu/news/campus-news/celebrating-30-years-of-nelson-football-coach-john-allen/",
     },
     {
         id: 2,
-        name: "Name",
-        role: "Role",
-        title: "Story Title 2",
-        body: "Nulla in nisl euismod, fermentum libero eu, scelerisque massa. Integer finibus dignissim elit, nec sollicitudin ligula eleifend tincidunt. Vestibulum interdum et erat quis pretium. Cras laoreet pharetra quam vitae tincidunt. Etiam finibus, urna eu mollis interdum, ipsum tortor suscipit urna, vitae blandit neque nibh ut felis. Phasellus ullamcorper sem eget lacus interdum, euismod blandit sem gravida. Maecenas consequat diam vel libero rutrum euismod. Maecenas lobortis arcu turpis, sed volutpat enim feugiat sed. Nullam maximus rhoncus massa in rhoncus. Nulla dolor augue, porta in enim vel, rhoncus iaculis felis.",
-        image: "https://www.nelson.edu/wp-content/uploads/2026/06/placeholder.jpg",
-        tag: "Tag",
+        title: "Becoming More than an Athlete: Abram Hicks",
+        body: "At Nelson University, the student-athlete experience is about more than just playing a sport. As a sophomore on Nelson’s men’s basketball team, Abram Hicks found that Nelson provided an opportunity to grow both as an athlete and as a person. Immersed in a faith-filled community, he gained a fresh perspective on life and what it means to belong.",
+        image: "https://www.nelson.edu/wp-content/uploads/2026/10/7W4A9581-scaled.webp",
+        url: "https://www.nelson.edu/news/student-spotlight/becoming-more-than-an-athlete-abram-hicks/",
     },
     {
         id: 3,
-        name: "Name",
-        role: "Role",
-        title: "Story Title 3",
-        body: "Nullam eleifend nibh vitae fermentum aliquam. Nam eu nulla ac ipsum iaculis ornare. Fusce feugiat risus ac efficitur suscipit. Donec maximus nunc quis risus auctor, vitae tempor nisi pretium. Aenean ac ullamcorper leo. Sed vitae ultricies lacus, mattis facilisis est. Aliquam mollis velit a ipsum elementum, vel pretium est porttitor. Ut posuere, metus et blandit mollis, purus risus pellentesque felis, non pharetra nunc felis nec est. Ut vehicula lectus eleifend finibus mollis. Fusce auctor justo at lacinia mattis.",
-        image: "https://www.nelson.edu/wp-content/uploads/2026/06/placeholder.jpg",
-        tag: "Tag",
+        title: "Honoring First-Generation Students and Their Stories",
+        body: "At Nelson University, we are proud to celebrate these trailblazers whose resilience and dedication are opening doors for generations to come. Manny Franco, a senior at Nelson University, said he is especially proud of being both a first-generation college student and a first-generation American: “I am not only a first-generation college student, but I am also a first-generation American. That is very important to my family and I. It is a privilege to be here. It is a privilege to be an American. It is a privilege to go to school here.”",
+        image: "https://www.nelson.edu/wp-content/uploads/2026/11/Manny-scaled.jpg",
+        url: "https://www.nelson.edu/news/campus-news/honoring-first-generation-students-and-their-stories/",
     },
 ]
 
@@ -188,17 +182,12 @@ const renderTextWithBold = (text: string, boldWords?: string[]) => {
     )
 }
 
-const HERO_YOUTUBE_ID = "PGnxltVG26w"
-
 export function MainPage() {
     const { donors, loading } = useCampaignStats()
 
     // One-time scroll reveal for Campaign Priorities
     const prioritiesRef = useRef<HTMLElement | null>(null)
     const [prioritiesVisible, setPrioritiesVisible] = useState(false)
-
-    // News state
-    const [activeTag, setActiveTag] = useState("All")
 
     // Contact state
     const [submitted, setSubmitted] = useState(false)
@@ -207,7 +196,6 @@ export function MainPage() {
         name: "",
         email: "",
         phone: "",
-        topic: "",
         message: "",
     })
 
@@ -407,11 +395,6 @@ export function MainPage() {
         setFlippedPriorities((prev) => ({ ...prev, [index]: !prev[index] }))
     }
 
-    const paraStyle = {
-        color: "#000010",
-        opacity: 0.7,
-    }
-
     function scrollToSection(id: SectionId) {
         const el = document.getElementById(id)
         if (el) {
@@ -465,6 +448,98 @@ export function MainPage() {
         }
     }
 
+    const pieSectionRef = useRef<HTMLElement | null>(null)
+    const [pieProgress, setPieProgress] = useState(0)
+    const [hoveredSlice, setHoveredSlice] = useState<number | null>(null)
+
+    // Fill in your 7 real project names and percentages (total should equal 100)
+    const givingProjects = [
+        { label: "Project 1", percentage: 24, color: "#502d7f" }, // Nelson Purple
+        { label: "Project 2", percentage: 18, color: "#7c3aed" }, // Royal Violet
+        { label: "Project 3", percentage: 15, color: "#0ea5e9" }, // Sky Blue
+        { label: "Project 4", percentage: 14, color: "#10b981" }, // Emerald
+        { label: "Project 5", percentage: 12, color: "#f59e0b" }, // Amber Gold
+        { label: "Project 6", percentage: 10, color: "#f43f5e" }, // Rose Coral
+        { label: "Project 7", percentage: 7, color: "#ec4899" }, // Magenta
+    ]
+
+    useEffect(() => {
+        const el = pieSectionRef.current
+        if (!el) return
+
+        let frameId = 0
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry.isIntersecting) return
+                observer.disconnect()
+
+                const duration = 1600 // ms for full clockwise sweep
+                const start = performance.now()
+
+                const animate = (now: number) => {
+                    const elapsed = now - start
+                    const t = Math.min(elapsed / duration, 1)
+                    // Smooth ease-out cubic curve
+                    const eased = 1 - Math.pow(1 - t, 3)
+                    setPieProgress(eased)
+                    if (t < 1) {
+                        frameId = requestAnimationFrame(animate)
+                    }
+                }
+
+                frameId = requestAnimationFrame(animate)
+            },
+            { threshold: 0.3 },
+        )
+
+        observer.observe(el)
+        return () => {
+            observer.disconnect()
+            cancelAnimationFrame(frameId)
+        }
+    }, [])
+
+    const polarToCartesian = (
+        cx: number,
+        cy: number,
+        r: number,
+        angleDeg: number,
+    ) => {
+        const rad = ((angleDeg - 90) * Math.PI) / 180
+        return {
+            x: cx + r * Math.cos(rad),
+            y: cy + r * Math.sin(rad),
+        }
+    }
+
+    const describePieSlice = (
+        cx: number,
+        cy: number,
+        r: number,
+        startAngle: number,
+        endAngle: number,
+    ) => {
+        if (endAngle - startAngle >= 359.99) {
+            return [
+                `M ${cx} ${cy - r}`,
+                `A ${r} ${r} 0 1 0 ${cx} ${cy + r}`,
+                `A ${r} ${r} 0 1 0 ${cx} ${cy - r}`,
+                "Z",
+            ].join(" ")
+        }
+
+        const start = polarToCartesian(cx, cy, r, endAngle)
+        const end = polarToCartesian(cx, cy, r, startAngle)
+        const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1"
+
+        return [
+            `M ${cx} ${cy}`,
+            `L ${start.x} ${start.y}`,
+            `A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x} ${end.y}`,
+            "Z",
+        ].join(" ")
+    }
+
     return (
         <div id="top">
             {/* Hero */}
@@ -493,6 +568,85 @@ export function MainPage() {
                         preload="auto"
                         className="w-full h-full object-cover pointer-events-none"
                     />
+                </div>
+
+                {/* Dark scrim for text contrast */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background:
+                            "linear-gradient(180deg, rgba(0, 0, 16, 0.35) 0%, rgba(0, 0, 16, 0.52) 55%, rgba(0, 0, 16, 0.72) 100%)",
+                    }}
+                />
+
+                {/* Overlay Text */}
+                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
+                    <h1
+                        className="text-white drop-shadow-md w-full leading-tight"
+                        style={{
+                            fontFamily: "'capitolium-2', serif",
+                            fontSize: "80px",
+                        }}
+                    >
+                        The Nehemiah Project
+                    </h1>
+
+                    <p
+                        className="mt-4 max-w-2xl text-white/90 text-sm sm:text-base md:text-lg leading-relaxed drop-shadow"
+                        style={{ fontFamily: "'elza', sans-serif", fontSize: "24px" }}
+                    >
+                        (INSERT TAGLINE HERE)
+                    </p>
+                </div>
+            </section>
+
+            {/* About / Project Overview Section */}
+            <section
+                id="about"
+                className="w-full py-20 md:py-28 px-6 scroll-mt-20"
+                style={{ backgroundColor: "#000010" }}
+            >
+                <div className="max-w-4xl mx-auto text-center">
+                    <p
+                        className="uppercase tracking-widest mb-3"
+                        style={{
+                            fontFamily: "'elza', sans-serif",
+                            fontSize: "16px",
+                            letterSpacing: "0.2em",
+                            color: "#c5c0e0",
+                        }}
+                    >
+                        About the Campaign
+                    </p>
+
+                    <h2
+                        className="text-white mb-6"
+                        style={{
+                            fontFamily: "'capitolium-2', serif",
+                            fontSize: "clamp(1.75rem, 3.5vw, 2.75rem)",
+                            lineHeight: 1.2,
+                        }}
+                    >
+                        The Nehemiah Project
+                    </h2>
+
+                    <p
+                        className="text-white/80 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto"
+                        style={{ fontFamily: "'elza', sans-serif" }}
+                    >
+                        The Nehemiah Project is Nelson University's fundraising
+                        campaign designed to position the institution for its
+                        next century of Kingdom impact. The campaign seeks to
+                        raise $100 million by 2031 while fostering a culture of
+                        generosity, celebration, and unity among alumni,
+                        students, faculty, staff, donors, churches, and
+                        community partners. <br /> <br />
+                        The campaign will focus on three strategic investment
+                        priorities that strengthen the student experience,
+                        expand campus infrastructure, and secure Nelson
+                        University's long-term sustainability.
+                    </p>
                 </div>
             </section>
 
@@ -580,7 +734,7 @@ export function MainPage() {
                                 className="uppercase tracking-widest mb-2"
                                 style={{
                                     fontFamily: "'elza', sans-serif",
-                                    fontSize: "11px",
+                                    fontSize: "16px",
                                     letterSpacing: "0.2em",
                                     color: "#c5c0e0",
                                 }}
@@ -755,7 +909,7 @@ export function MainPage() {
                         className="uppercase tracking-widest mb-8"
                         style={{
                             fontFamily: "'elza', sans-serif",
-                            fontSize: "11px",
+                            fontSize: "16px",
                             letterSpacing: "0.2em",
                             color: "#000010",
                             opacity: 0.6,
@@ -807,7 +961,7 @@ export function MainPage() {
                             }}
                         >
                             <img
-                                src="https://www.nelson.edu/wp-content/uploads/2024/07/Cabinet-8-scaled-e1769009816672.jpg"
+                                src="https://www.nelson.edu/wp-content/uploads/2026/11/PRESIDENT-KERMIT-BRIDGES-scaled.jpg"
                                 alt="University President"
                                 className="w-full h-full object-cover object-top"
                             />
@@ -838,7 +992,10 @@ export function MainPage() {
                     <div>
                         <p
                             className="text-primary text-xs uppercase tracking-widest mb-4"
-                            style={{ fontFamily: "'elza', sans-serif" }}
+                            style={{
+                                fontFamily: "'elza', sans-serif",
+                                fontSize: "16px",
+                            }}
                         >
                             From the President
                         </p>
@@ -859,28 +1016,6 @@ export function MainPage() {
                                 calling we have received.
                             </q>
                         </h2>
-                        <div className="mt-8 pt-8 border-t border-border flex items-center gap-4">
-                            <div>
-                                <p
-                                    style={{
-                                        fontFamily: "'capitolium-2', serif",
-                                        fontSize: "15px",
-                                        fontStyle: "italic",
-                                    }}
-                                >
-                                </p>
-                                <p
-                                    className="mt-1"
-                                    style={{
-                                        fontFamily: "'capitolium-2', serif",
-                                        fontSize: "17px",
-                                        fontWeight: 600,
-                                    }}
-                                >
-                                    Dr. Kermit Bridges
-                                </p>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </section>
@@ -928,6 +1063,181 @@ export function MainPage() {
                 </div>
             </section>
 
+            {/* Giving Pie Chart */}
+            <section
+                id="vision"
+                ref={pieSectionRef}
+                className="w-full py-20 md:py-28 px-6 scroll-mt-20 bg-switch-background"
+            >
+                <div className="max-w-6xl mx-auto">
+                    <div className="text-center mb-14">
+                        <p
+                            className="uppercase tracking-widest mb-3"
+                            style={{
+                                fontFamily: "'elza', sans-serif",
+                                fontSize: "16px",
+                                letterSpacing: "0.2em",
+                                color: "#502d7f",
+                            }}
+                        >
+                            Stewardship & Impact
+                        </p>
+                        <h2
+                            className="mb-4"
+                            style={{
+                                fontFamily: "'capitolium-2', serif",
+                                fontSize: "60px",
+                                color: "rgba(255, 255, 255, 0.72)",
+                            }}
+                        >
+                            Where Every Gift Goes
+                        </h2>
+                        <p
+                            className="max-w-2xl mx-auto text-base sm:text-lg leading-relaxed"
+                            style={{
+                                fontFamily: "'elza', sans-serif",
+                                fontSize: "20px",
+                                color: "rgba(255, 255, 255, 0.72)",
+                            }}
+                        >
+                            An allocation breakdown of total campaign giving
+                            across seven key initiatives.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        {/* Animated Pie Chart */}
+                        <div className="flex justify-center">
+                            <div className="relative w-full max-w-[380px] aspect-square">
+                                <svg
+                                    viewBox="0 0 100 100"
+                                    className="w-full h-full drop-shadow-md overflow-visible"
+                                    role="img"
+                                    aria-label="Pie chart showing percentage of total giving allocated to seven projects"
+                                >
+                                    <circle
+                                        cx="50"
+                                        cy="50"
+                                        r="48"
+                                        fill="#f1f0f7"
+                                    />
+
+                                    {(() => {
+                                        const totalSweep = pieProgress * 360
+                                        let runningPercent = 0
+
+                                        return givingProjects.map(
+                                            (project, idx) => {
+                                                const sliceStartDeg =
+                                                    (runningPercent / 100) * 360
+                                                runningPercent +=
+                                                    project.percentage
+                                                const sliceEndDeg =
+                                                    (runningPercent / 100) * 360
+
+                                                if (totalSweep <= sliceStartDeg)
+                                                    return null
+
+                                                const clampedEndDeg = Math.min(
+                                                    totalSweep,
+                                                    sliceEndDeg,
+                                                )
+                                                const isActive =
+                                                    hoveredSlice === null ||
+                                                    hoveredSlice === idx
+
+                                                return (
+                                                    <path
+                                                        key={project.label}
+                                                        d={describePieSlice(
+                                                            50,
+                                                            50,
+                                                            48,
+                                                            sliceStartDeg,
+                                                            clampedEndDeg,
+                                                        )}
+                                                        fill={project.color}
+                                                        stroke="#ffffff"
+                                                        strokeWidth="0.6"
+                                                        onMouseEnter={() =>
+                                                            setHoveredSlice(idx)
+                                                        }
+                                                        onMouseLeave={() =>
+                                                            setHoveredSlice(
+                                                                null,
+                                                            )
+                                                        }
+                                                        className="cursor-pointer transition-opacity duration-200"
+                                                        style={{
+                                                            opacity: isActive
+                                                                ? 1
+                                                                : 0.35,
+                                                        }}
+                                                    />
+                                                )
+                                            },
+                                        )
+                                    })()}
+                                </svg>
+                            </div>
+                        </div>
+
+                        {/* Interactive 7-Item Legend */}
+                        <div className="space-y-3">
+                            {givingProjects.map((project, idx) => {
+                                const isHovered = hoveredSlice === idx
+                                return (
+                                    <div
+                                        key={project.label}
+                                        onMouseEnter={() =>
+                                            setHoveredSlice(idx)
+                                        }
+                                        onMouseLeave={() =>
+                                            setHoveredSlice(null)
+                                        }
+                                        className={`flex items-center justify-between gap-4 px-5 py-3.5 rounded-[20px] border transition-all duration-200 cursor-pointer ${
+                                            isHovered
+                                                ? "bg-[#f6f5fb] border-[#502d7f]/40 shadow-sm -translate-y-0.5"
+                                                : "bg-white border-gray-200/80"
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-3.5">
+                                            <span
+                                                className="w-4 h-4 rounded-full shrink-0 shadow-sm"
+                                                style={{
+                                                    backgroundColor:
+                                                        project.color,
+                                                }}
+                                            />
+                                            <span
+                                                className="text-sm sm:text-base font-medium"
+                                                style={{
+                                                    fontFamily:
+                                                        "'elza', sans-serif",
+                                                    color: "#000010",
+                                                }}
+                                            >
+                                                {project.label}
+                                            </span>
+                                        </div>
+                                        <span
+                                            className="text-lg font-semibold tabular-nums"
+                                            style={{
+                                                fontFamily:
+                                                    "'capitolium-2', serif",
+                                                color: project.color,
+                                            }}
+                                        >
+                                            {project.percentage}%
+                                        </span>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* History Section */}
             <section
                 id="history"
@@ -963,7 +1273,7 @@ export function MainPage() {
                                 className="uppercase tracking-widest mb-2"
                                 style={{
                                     fontFamily: '"elza", sans-serif',
-                                    fontSize: "11px",
+                                    fontSize: "16px",
                                     letterSpacing: "0.2em",
                                     color: "#c5c0e0",
                                 }}
@@ -1095,7 +1405,10 @@ export function MainPage() {
                 <div className="mb-12 border-b border-border pb-6">
                     <p
                         className="text-primary text-xs uppercase tracking-widest mb-2"
-                        style={{ fontFamily: "'elza', sans-serif" }}
+                        style={{
+                            fontFamily: "'elza', sans-serif",
+                            fontSize: "16px",
+                        }}
                     >
                         Impact Stories
                     </p>
@@ -1107,11 +1420,6 @@ export function MainPage() {
                     >
                         Stories of Impact
                     </h2>
-                    <p className="text-muted-foreground mt-3 max-w-2xl text-sm leading-relaxed">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        Vestibulum malesuada turpis nec arcu tempor, non
-                        convallis tortor viverra.
-                    </p>
                 </div>
 
                 <div className="space-y-12">
@@ -1148,20 +1456,23 @@ export function MainPage() {
                                 >
                                     {story.title}
                                 </h3>
-                                <p
-                                    className="mb-5"
-                                    style={{
-                                        fontFamily: "'capitolium-2', serif",
-                                        fontSize: "14px",
-                                        color: "#502d7f",
-                                        fontStyle: "italic",
-                                    }}
-                                >
-                                    {story.name} · {story.role}
-                                </p>
-                                <p className="text-muted-foreground text-sm leading-relaxed">
+                                <p className="text-muted-foreground text-sm leading-relaxed mb-6">
                                     {story.body}
                                 </p>
+                                <div>
+                                    <a
+                                        href={story.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center px-5 py-2.5 rounded-[20px] text-white text-sm font-medium hover:opacity-90 transition-opacity"
+                                        style={{
+                                            fontFamily: "'elza', sans-serif",
+                                            backgroundColor: "#502d7f",
+                                        }}
+                                    >
+                                        Read Full Story ↗
+                                    </a>
+                                </div>
                             </div>
                         </article>
                     ))}
@@ -1180,7 +1491,7 @@ export function MainPage() {
                         className="uppercase tracking-widest mb-3"
                         style={{
                             fontFamily: "'elza', sans-serif",
-                            fontSize: "11px",
+                            fontSize: "20px",
                             letterSpacing: "0.2em",
                             color: "#c5c0e0",
                         }}
@@ -1202,13 +1513,181 @@ export function MainPage() {
                         academics, elevating athletics, and transforming the
                         Nelson University campus for generations to come.
                         <br />
-                        <br /> To make a donation, please contact our
-                        advancement team.
                     </p>
-
+                    {/* Form */}
+                    <div className="lg:col-span-2">
+                        <div
+                            className="bg-card border border-border p-8"
+                            style={{ borderRadius: "20px" }}
+                        >
+                            {submitted ? (
+                                <div className="text-center py-20">
+                                    <div
+                                        className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5"
+                                        style={{ backgroundColor: "#c5c0e0" }}
+                                    >
+                                        <svg
+                                            width="28"
+                                            height="28"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            style={{ color: "#502d7f" }}
+                                        >
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                    </div>
+                                    <h2
+                                        style={{
+                                            fontFamily: "'capitolium-2', serif",
+                                            fontSize: "24px",
+                                        }}
+                                        className="mb-3"
+                                    >
+                                        Thank You, {form.name.split(" ")[0]}
+                                    </h2>
+                                    <p className="text-muted-foreground max-w-sm mx-auto text-sm leading-relaxed">
+                                        We've received your message and will
+                                        respond as soon as we can. We look
+                                        forward to speaking with you.
+                                    </p>
+                                    <button
+                                        onClick={() => {
+                                            setSubmitted(false)
+                                            setForm({
+                                                name: "",
+                                                email: "",
+                                                phone: "",
+                                                message: "",
+                                            })
+                                        }}
+                                        className="mt-6 text-primary text-sm hover:underline underline-offset-4"
+                                    >
+                                        Send another message
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <h2
+                                        className="mb-6"
+                                        style={{
+                                            fontFamily: "'capitolium-2', serif",
+                                            fontSize: "22px",
+                                            color: "#000010",
+                                        }}
+                                    >
+                                        To make a donation, please contact our
+                                        advancement team.
+                                    </h2>
+                                    <form
+                                        onSubmit={handleSubmit}
+                                        className="space-y-5"
+                                    >
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                            <div>
+                                                <label
+                                                    className="block text-xs uppercase tracking-wide text-muted-foreground mb-2"
+                                                    htmlFor="name"
+                                                >
+                                                    Full Name *
+                                                </label>
+                                                <input
+                                                    id="name"
+                                                    name="name"
+                                                    required
+                                                    value={form.name}
+                                                    onChange={handleChange}
+                                                    className="w-full border border-border bg-input-background px-4 py-2.5 text-sm focus:outline-none focus:border-primary transition-colors"
+                                                    placeholder="Jane Smith"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    className="block text-xs uppercase tracking-wide text-muted-foreground mb-2"
+                                                    htmlFor="email"
+                                                >
+                                                    Email Address *
+                                                </label>
+                                                <input
+                                                    id="email"
+                                                    name="email"
+                                                    type="email"
+                                                    required
+                                                    value={form.email}
+                                                    onChange={handleChange}
+                                                    className="w-full border border-border bg-input-background px-4 py-2.5 text-sm focus:outline-none focus:border-primary transition-colors"
+                                                    placeholder="jane@example.com"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                            <div>
+                                                <label
+                                                    className="block text-xs uppercase tracking-wide text-muted-foreground mb-2"
+                                                    htmlFor="phone"
+                                                >
+                                                    Phone Number
+                                                </label>
+                                                <input
+                                                    id="phone"
+                                                    name="phone"
+                                                    type="tel"
+                                                    value={form.phone}
+                                                    onChange={handleChange}
+                                                    className="w-full border border-border bg-input-background px-4 py-2.5 text-sm focus:outline-none focus:border-primary transition-colors"
+                                                    placeholder="+1 (972) 555-0000"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label
+                                                className="block text-xs uppercase tracking-wide text-muted-foreground mb-2"
+                                                htmlFor="message"
+                                            >
+                                                Message *
+                                            </label>
+                                            <textarea
+                                                id="message"
+                                                name="message"
+                                                required
+                                                rows={6}
+                                                value={form.message}
+                                                onChange={handleChange}
+                                                className="w-full border border-border bg-input-background px-4 py-2.5 text-sm focus:outline-none focus:border-primary transition-colors resize-none"
+                                                placeholder="How can we serve you?"
+                                            />
+                                        </div>
+                                        <div className="flex items-center justify-between pt-2">
+                                            <p className="text-xs text-muted-foreground">
+                                                * Required fields
+                                            </p>
+                                            <button
+                                                type="submit"
+                                                disabled={loading} // Disabled when loading is active
+                                                className="px-8 py-3 bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+                                                style={{
+                                                    fontFamily:
+                                                        "'elza', sans-serif",
+                                                    fontSize: "12px",
+                                                    letterSpacing: "0.07em",
+                                                    textTransform: "uppercase",
+                                                    borderRadius: "20px",
+                                                }}
+                                            >
+                                                {loading
+                                                    ? "Sending..."
+                                                    : "Send Message"}
+                                            </button>
+                                        </div>
+                                    </form>
+                                </>
+                            )}
+                        </div>
+                    </div>
                     {/* Divider */}
                     <div className="w-24 h-px bg-white/25 mx-auto mb-12" />
-
+                    <hr style={{ backgroundColor: "white" }} /> <br />
                     {/* Contact Anchor */}
                     <div id="contact" className="scroll-mt-24">
                         <p
@@ -1219,9 +1698,7 @@ export function MainPage() {
                                 letterSpacing: "0.2em",
                                 color: "#c5c0e0",
                             }}
-                        >
-                            Get in Touch
-                        </p>
+                        ></p>
                         <h3
                             className="text-white mb-6"
                             style={{
@@ -1233,9 +1710,16 @@ export function MainPage() {
                         </h3>
 
                         <div className="space-y-2 text-white/85 text-sm leading-relaxed mb-8">
-                            <p>Nelson University Advancement Office</p>
-                            <p>1200 Sycamore St, Waxahachie, TX 75165</p>
-                            <p>
+                            <p style={{ fontSize: "20px", fontWeight: "bold" }}>
+                                Nelson University
+                            </p>
+                            <p style={{ fontSize: "16px" }}>
+                                Advancement Office
+                            </p>
+                            <p style={{ fontSize: "16px" }}>
+                                1200 Sycamore St, Waxahachie, TX 75165
+                            </p>
+                            <p style={{ fontSize: "16px" }}>
                                 <a
                                     href="tel:9729374010"
                                     className="hover:text-white underline underline-offset-4 transition-colors"
@@ -1243,7 +1727,7 @@ export function MainPage() {
                                     (972) 937-4010
                                 </a>
                             </p>
-                            <p>
+                            <p style={{ fontSize: "16px" }}>
                                 <a
                                     href="mailto:advancement@nelson.edu"
                                     className="hover:text-white underline underline-offset-4 transition-colors"
@@ -1252,19 +1736,6 @@ export function MainPage() {
                                 </a>
                             </p>
                         </div>
-
-                        <a
-                            href="mailto:advancement@nelson.edu"
-                            className="inline-block px-8 py-3 bg-white text-[#502d7f] rounded-[20px] hover:opacity-90 transition-opacity font-medium"
-                            style={{
-                                fontFamily: "'elza', sans-serif",
-                                fontSize: "13px",
-                                letterSpacing: "0.06em",
-                                textTransform: "uppercase",
-                            }}
-                        >
-                            Contact Advancement
-                        </a>
                     </div>
                 </div>
             </section>

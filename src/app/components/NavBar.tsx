@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Menu, X } from "lucide-react"
 
-export type SectionId = "top" | "history" | "stories" | "donate" | "contact"
+export type SectionId = "top" | "history" | "stories" | "vision" | "donate"
 
 interface NavBarProps {
     activeSection: SectionId
@@ -10,6 +10,7 @@ interface NavBarProps {
 
 const navLinks: { label: string; section: SectionId }[] = [
     { label: "Home", section: "top" },
+    { label: "Vision", section: "vision" },
     { label: "History", section: "history" },
     { label: "Stories", section: "stories" },
 ]

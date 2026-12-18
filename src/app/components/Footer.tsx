@@ -6,6 +6,7 @@ interface FooterProps {
 
 const quickLinks: { label: string; section: SectionId }[] = [
     { label: "Home", section: "top" },
+    { label: "Vision", section: "vision" },
     { label: "History", section: "history" },
     { label: "Stories", section: "stories" },
     { label: "Partner With Us", section: "donate" },
@@ -13,7 +14,7 @@ const quickLinks: { label: string; section: SectionId }[] = [
 
 export function Footer({ onNavigate }: FooterProps) {
     return (
-        <footer className="bg-primary text-primary-foreground mt-auto">
+        <footer className="bg-foreground text-primary-foreground mt-auto">
             {/* Main three-column footer */}
             <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
                 <div>
