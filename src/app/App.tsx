@@ -1,28 +1,24 @@
 import { useEffect, useState } from "react"
-import { NavBar } from "./components/NavBar"
+import { NavBar, type SectionId } from "./components/NavBar"
 import { Footer } from "./components/Footer"
-import { HomePage } from "./components/HomePage"
-import { HistoryPage } from "./components/HistoryPage"
-import { NewsPage } from "./components/NewsPage"
-import { DonatePage } from "./components/DonatePage"
-import { ContactPage } from "./components/ContactPage"
-import { StoriesPage } from "./components/StoriesPage"
 import { ComingSoonPage } from "./components/ComingSoonPage"
+import { MainPage } from "./components/MainPage"
 import { LAUNCH_DATE } from "./config"
 
-// Set to true to show the pre-launch landing page instead of the full site
-//const COMING_SOON = false
-type Page = "home" | "history" | "news" | "stories" | "donate" | "contact"
+// Kept for easy revert if needed:
+// import { HomePage } from "./components/HomePage"
+// import { HistoryPage } from "./components/HistoryPage"
+// import { NewsPage } from "./components/NewsPage"
+// import { DonatePage } from "./components/DonatePage"
+// import { ContactPage } from "./components/ContactPage"
+// import { StoriesPage } from "./components/StoriesPage"
 
 export default function App() {
-    /* MARKER-MAKE-KIT-INVOKED */
-
-    // Initialise from current time so a hard refresh also works correctly
     const [comingSoon, setComingSoon] = useState(
         () => Date.now() < LAUNCH_DATE.getTime(),
     )
+    const [activeSection, setActiveSection] = useState<SectionId>("top")
 
-    // Poll every second — when the launch moment arrives, flip to the live site instantly
     useEffect(() => {
         if (!comingSoon) return
         const id = setInterval(() => {
@@ -34,22 +30,24 @@ export default function App() {
     }, [comingSoon])
 
     useEffect(() => {
-        // Initial page load tracking
         if (typeof window.gtag === "function") {
-            window.gtag("config", "G-SJ0F7D60SV", { page_path: "/home" })
+            window.gtag("config", "G-SJ0F7D60SV", { page_path: "/#top" })
         }
     }, [])
 
-    const [currentPage, setCurrentPage] = useState<Page>("home")
+    function scrollToSection(section: SectionId) {
+        setActiveSection(section)
 
-    function navigate(page: Page) {
-        setCurrentPage(page)
-        window.scrollTo({ top: 0, behavior: "smooth" })
+        const target = document.getElementById(section)
+        if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" })
+        } else if (section === "top") {
+            window.scrollTo({ top: 0, behavior: "smooth" })
+        }
 
-        // No type assertion needed anymore!
         if (typeof window.gtag === "function") {
             window.gtag("config", "G-SJ0F7D60SV", {
-                page_path: `/${page}`,
+                page_path: section === "top" ? "/" : `/#${section}`,
             })
         }
     }
@@ -58,18 +56,16 @@ export default function App() {
 
     return (
         <div className="min-h-screen flex flex-col bg-background text-foreground">
-            <NavBar currentPage={currentPage} onNavigate={navigate} />
+            <NavBar
+                activeSection={activeSection}
+                onNavigateSection={scrollToSection}
+            />
 
             <main className="flex-1">
-                {currentPage === "home" && <HomePage onNavigate={navigate} />}
-                {currentPage === "history" && <HistoryPage />}
-                {currentPage === "news" && <NewsPage />}
-                {currentPage === "stories" && <StoriesPage />}
-                {currentPage === "donate" && <DonatePage />}
-                {currentPage === "contact" && <ContactPage />}
+                <MainPage />
             </main>
 
-            <Footer onNavigate={navigate} />
+            <Footer onNavigate={scrollToSection} />
         </div>
     )
 }

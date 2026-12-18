@@ -13,7 +13,7 @@
     --secondary: #c5c0e0;
     --secondary-foreground: #000010;
     --muted: #f2f2f3;
-    --muted-foreground: #a1a8ae;
+    --muted-foreground: #000010;
     --accent: #c5c0e0;
     --accent-foreground: #000010;
     --destructive: #c0392b;
@@ -137,7 +137,7 @@
     h2,
     h3,
     h4 {
-        font-family: "Playfair Display", serif;
+        font-family: "Rift", sans-serif;
     }
 
     h1 {
@@ -184,6 +184,10 @@
     q {
         font-family: "Playfair Display", serif;
         quotes: "“" "”" "‘" "’";
+        opacity: 0.7;
+    }
+    .quoteText {
+        color: 000010; 
         opacity: 0.7;
     }
 }
