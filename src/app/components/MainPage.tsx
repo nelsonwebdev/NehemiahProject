@@ -454,13 +454,17 @@ export function MainPage() {
 
     // Fill in your 7 real project names and percentages (total should equal 100)
     const givingProjects = [
-        { label: "Project 1", percentage: 24, color: "#502d7f" }, // Nelson Purple
-        { label: "Project 2", percentage: 18, color: "#7c3aed" }, // Royal Violet
-        { label: "Project 3", percentage: 15, color: "#0ea5e9" }, // Sky Blue
-        { label: "Project 4", percentage: 14, color: "#10b981" }, // Emerald
-        { label: "Project 5", percentage: 12, color: "#f59e0b" }, // Amber Gold
-        { label: "Project 6", percentage: 10, color: "#f43f5e" }, // Rose Coral
-        { label: "Project 7", percentage: 7, color: "#ec4899" }, // Magenta
+        { label: "Business & Education", percentage: 25, color: "#502d7f" },
+        { label: "Housing", percentage: 25, color: "#c5c0e0" },
+        { label: "Faculty & Staff Care", percentage: 10, color: "#a1a8ae" },
+        { label: "Debt Pay Down", percentage: 10, color: "#000010" },
+        { label: "Athletic Complex", percentage: 8, color: "#f2f2f3" },
+        { label: "Parking", percentage: 7, color: "#502d7f" },
+        { label: "Dean Endowment", percentage: 6, color: "#c5c0e0" },
+        { label: "Campaign Costs", percentage: 3, color: "#a1a8ae" },
+        { label: "Operational Costs", percentage: 2, color: "#000010" },
+        { label: "Security Enhancements", percentage: 2, color: "#f2f2f3" },
+        { label: "Unknown Other Project", percentage: 2, color: "#502d7f" },
     ]
 
     useEffect(() => {
@@ -1146,85 +1150,75 @@ export function MainPage() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                        {/* Animated Pie Chart */}
-                        <div className="flex justify-center">
-                            <div className="relative w-full max-w-[380px] aspect-square">
-                                <svg
-                                    viewBox="0 0 100 100"
-                                    className="w-full h-full drop-shadow-md overflow-visible"
-                                    role="img"
-                                    aria-label="Pie chart showing percentage of total giving allocated to seven projects"
-                                >
-                                    <circle
-                                        cx="50"
-                                        cy="50"
-                                        r="48"
-                                        fill="#f1f0f7"
-                                    />
+                    <div className="flex flex-col items-center gap-12">
+                        {/* Animated Pie Chart (Larger, centered on top) */}
+                        <div className="w-full max-w-[420px] sm:max-w-[480px] lg:max-w-[540px] aspect-square">
+                            <svg
+                                viewBox="0 0 100 100"
+                                className="w-full h-full drop-shadow-md overflow-visible"
+                                role="img"
+                                aria-label="Pie chart showing percentage of total giving allocated to seven projects"
+                            >
+                                <circle cx="50" cy="50" r="48" fill="#f1f0f7" />
 
-                                    {(() => {
-                                        const totalSweep = pieProgress * 360
-                                        let runningPercent = 0
+                                {(() => {
+                                    const totalSweep = pieProgress * 360
+                                    let runningPercent = 0
 
-                                        return givingProjects.map(
-                                            (project, idx) => {
-                                                const sliceStartDeg =
-                                                    (runningPercent / 100) * 360
-                                                runningPercent +=
-                                                    project.percentage
-                                                const sliceEndDeg =
-                                                    (runningPercent / 100) * 360
+                                    return givingProjects.map(
+                                        (project, idx) => {
+                                            const sliceStartDeg =
+                                                (runningPercent / 100) * 360
+                                            runningPercent += project.percentage
+                                            const sliceEndDeg =
+                                                (runningPercent / 100) * 360
 
-                                                if (totalSweep <= sliceStartDeg)
-                                                    return null
+                                            if (totalSweep <= sliceStartDeg)
+                                                return null
 
-                                                const clampedEndDeg = Math.min(
-                                                    totalSweep,
-                                                    sliceEndDeg,
-                                                )
-                                                const isActive =
-                                                    hoveredSlice === null ||
-                                                    hoveredSlice === idx
+                                            const clampedEndDeg = Math.min(
+                                                totalSweep,
+                                                sliceEndDeg,
+                                            )
+                                            const isActive =
+                                                hoveredSlice === null ||
+                                                hoveredSlice === idx
 
-                                                return (
-                                                    <path
-                                                        key={project.label}
-                                                        d={describePieSlice(
-                                                            50,
-                                                            50,
-                                                            48,
-                                                            sliceStartDeg,
-                                                            clampedEndDeg,
-                                                        )}
-                                                        fill={project.color}
-                                                        stroke="#ffffff"
-                                                        strokeWidth="0.6"
-                                                        onMouseEnter={() =>
-                                                            setHoveredSlice(idx)
-                                                        }
-                                                        onMouseLeave={() =>
-                                                            setHoveredSlice(
-                                                                null,
-                                                            )
-                                                        }
-                                                        className="cursor-pointer transition-opacity duration-200"
-                                                        style={{
-                                                            opacity: isActive
-                                                                ? 1
-                                                                : 0.35,
-                                                        }}
-                                                    />
-                                                )
-                                            },
-                                        )
-                                    })()}
-                                </svg>
-                            </div>
+                                            return (
+                                                <path
+                                                    key={project.label}
+                                                    d={describePieSlice(
+                                                        50,
+                                                        50,
+                                                        48,
+                                                        sliceStartDeg,
+                                                        clampedEndDeg,
+                                                    )}
+                                                    fill={project.color}
+                                                    stroke="#ffffff"
+                                                    strokeWidth="0.6"
+                                                    onMouseEnter={() =>
+                                                        setHoveredSlice(idx)
+                                                    }
+                                                    onMouseLeave={() =>
+                                                        setHoveredSlice(null)
+                                                    }
+                                                    className="cursor-pointer transition-opacity duration-200"
+                                                    style={{
+                                                        opacity: isActive
+                                                            ? 1
+                                                            : 0.35,
+                                                    }}
+                                                />
+                                            )
+                                        },
+                                    )
+                                })()}
+                            </svg>
                         </div>
 
-                        {/* Interactive 7-Item Legend */}
-                        <div className="space-y-3">
+                        {/* Interactive Pie Chart Legend (2 columns underneath) */}
+                        <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {givingProjects.map((project, idx) => {
                                 const isHovered = hoveredSlice === idx
                                 return (
@@ -1236,22 +1230,22 @@ export function MainPage() {
                                         onMouseLeave={() =>
                                             setHoveredSlice(null)
                                         }
-                                        className={`flex items-center justify-between gap-4 px-5 py-3.5 rounded-[20px] border transition-all duration-200 cursor-pointer ${
+                                        className={`flex items-center justify-between gap-4 px-5 py-3.5 rounded-[20px] border transition-all duration-200 cursor-pointer sm:last:col-span-2 sm:last:max-w-[calc(50%-0.375rem)] sm:last:mx-auto sm:last:w-full ${
                                             isHovered
                                                 ? "bg-[#f6f5fb] border-[#502d7f]/40 shadow-sm -translate-y-0.5"
                                                 : "bg-white border-gray-200/80"
                                         }`}
                                     >
-                                        <div className="flex items-center gap-3.5">
+                                        <div className="flex items-center gap-3.5 min-w-0">
                                             <span
-                                                className="w-4 h-4 rounded-full shrink-0 shadow-sm"
+                                                className="w-4 h-4 rounded-full shrink-0 shadow-sm border border-black"
                                                 style={{
                                                     backgroundColor:
                                                         project.color,
                                                 }}
                                             />
                                             <span
-                                                className="text-sm sm:text-base font-medium"
+                                                className="text-sm sm:text-base font-medium truncate"
                                                 style={{
                                                     fontFamily:
                                                         "'elza', sans-serif",
@@ -1262,11 +1256,11 @@ export function MainPage() {
                                             </span>
                                         </div>
                                         <span
-                                            className="text-lg font-semibold tabular-nums"
+                                            className="text-lg font-semibold tabular-nums shrink-0"
                                             style={{
                                                 fontFamily:
                                                     "'capitolium-2', serif",
-                                                color: project.color,
+                                                color: "#502d7f",
                                             }}
                                         >
                                             {project.percentage}%
