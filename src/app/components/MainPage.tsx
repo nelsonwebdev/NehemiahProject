@@ -586,15 +586,18 @@ export function MainPage() {
                         className="text-white drop-shadow-md w-full leading-tight"
                         style={{
                             fontFamily: "'capitolium-2', serif",
-                            fontSize: "80px",
+                            fontSize: "clamp(2.25rem, 6.5vw, 5rem)", // 36px on mobile -> 80px on desktop
                         }}
                     >
                         The Nehemiah Project
                     </h1>
 
                     <p
-                        className="mt-4 max-w-2xl text-white/90 text-sm sm:text-base md:text-lg leading-relaxed drop-shadow"
-                        style={{ fontFamily: "'elza', sans-serif", fontSize: "24px" }}
+                        className="mt-3 sm:mt-4 max-w-2xl text-white/90 leading-relaxed drop-shadow"
+                        style={{
+                            fontFamily: "'elza', sans-serif",
+                            fontSize: "clamp(0.95rem, 2.2vw, 1.5rem)", // ~15px on mobile -> 24px on desktop
+                        }}
                     >
                         (INSERT TAGLINE HERE)
                     </p>
@@ -792,19 +795,43 @@ export function MainPage() {
                                                 ? "show front"
                                                 : "read details"
                                         }`}
-                                        className="group relative min-h-[420px] lg:h-[420px] w-full text-left focus:outline-none [perspective:1200px]"
+                                        className="group relative h-[460px] sm:h-[440px] lg:h-[420px] w-full text-left focus:outline-none"
+                                        style={{
+                                            perspective: "1200px",
+                                            WebkitPerspective: "1200px",
+                                        }}
                                     >
                                         <div
-                                            className={`relative h-full w-full rounded-[20px] transition-transform duration-700 [transform-style:preserve-3d] ${
+                                            className={`relative h-full w-full rounded-[20px] transition-transform duration-700 ${
                                                 isFlipped
-                                                    ? "[transform:rotateY(180deg)]"
+                                                    ? "group-hover:translate-y-0"
                                                     : "group-hover:-translate-y-1.5"
                                             }`}
+                                            style={{
+                                                transformStyle: "preserve-3d",
+                                                WebkitTransformStyle:
+                                                    "preserve-3d",
+                                                transform: isFlipped
+                                                    ? "rotateY(180deg)"
+                                                    : "rotateY(0deg)",
+                                                WebkitTransform: isFlipped
+                                                    ? "rotateY(180deg)"
+                                                    : "rotateY(0deg)",
+                                            }}
                                         >
-                                            {/* Front: Placeholder image + large priority name */}
-                                            <div className="absolute inset-0 rounded-[20px] overflow-hidden border border-white/20 shadow-md [backface-visibility:hidden]">
+                                            {/* Front */}
+                                            <div
+                                                className="absolute inset-0 rounded-[20px] overflow-hidden border border-white/20 shadow-md"
+                                                style={{
+                                                    backfaceVisibility:
+                                                        "hidden",
+                                                    WebkitBackfaceVisibility:
+                                                        "hidden",
+                                                    transform: "translateZ(0)",
+                                                }}
+                                            >
                                                 <img
-                                                    src={item.image}
+                                                    src={imageSrc}
                                                     alt={item.title}
                                                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                 />
@@ -842,8 +869,20 @@ export function MainPage() {
                                                 </div>
                                             </div>
 
-                                            {/* Back: Title + full rich description with bullets (no scroll needed) */}
-                                            <div className="absolute inset-0 rounded-[20px] bg-card border border-white/20 p-7 shadow-xl flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                                            {/* Back */}
+                                            <div
+                                                className="absolute inset-0 rounded-[20px] bg-card border border-white/20 p-7 shadow-xl flex flex-col justify-between overflow-y-auto"
+                                                style={{
+                                                    backfaceVisibility:
+                                                        "hidden",
+                                                    WebkitBackfaceVisibility:
+                                                        "hidden",
+                                                    transform:
+                                                        "rotateY(180deg) translateZ(0)",
+                                                    WebkitTransform:
+                                                        "rotateY(180deg) translateZ(0)",
+                                                }}
+                                            >
                                                 <div>
                                                     <h3
                                                         className="mb-3"
@@ -891,7 +930,9 @@ export function MainPage() {
                                                         letterSpacing: "0.16em",
                                                         color: "#502d7f",
                                                     }}
-                                                ></span>
+                                                >
+                                                    ← Flip back
+                                                </span>
                                             </div>
                                         </div>
                                     </button>
@@ -1449,8 +1490,7 @@ export function MainPage() {
                                     className="mb-3"
                                     style={{
                                         fontFamily: "'capitolium-2', serif",
-                                        fontSize:
-                                            "clamp(1.25rem, 2.5vw, 1.6rem)",
+                                        fontSize: "24px",
                                         lineHeight: "1.35",
                                     }}
                                 >
