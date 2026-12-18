@@ -1146,7 +1146,7 @@ export function MainPage() {
                             }}
                         >
                             An allocation breakdown of total campaign giving
-                            across seven key initiatives.
+                            across key initiatives.
                         </p>
                     </div>
 
