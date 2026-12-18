@@ -23,7 +23,7 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-    base: "/NehemiahProject/",
+    base: "/",
     resolve: {
         alias: {
             // Alias @ to the src directory
